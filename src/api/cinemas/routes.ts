@@ -8,11 +8,15 @@ export const registerRoutes = (app: FastifyInstance) => {
     '/cinemas',
     {
       schema: {
-        tags: ['Cinema'],
+        tags: ['cinema'],
         summary: 'Create a new cinema',
-        body: zodToJsonSchema(createCinemaBodySchema),
+        // body: zodToJsonSchema(createCinemaBodySchema),
+        // response: {
+        //   201: zodToJsonSchema(createCinemaResponseSchema),
+        // },
+        body: { $ref: 'createCinemaBodySchema#' },
         response: {
-          201: zodToJsonSchema(createCinemaResponseSchema),
+          201: { $ref: 'createCinemaResponseSchema#' },
         },
       },
     },
@@ -23,12 +27,17 @@ export const registerRoutes = (app: FastifyInstance) => {
     '/cinemas/:cinemaId/purchase-seat',
     {
       schema: {
-        tags: ['Seats'],
+        tags: ['seats'],
         summary: 'Purchase a specific seat in a cinema',
-        params: zodToJsonSchema(purchaseSeatParamsSchema),
-        body: zodToJsonSchema(purchaseSeatBodySchema),
+        // params: zodToJsonSchema(purchaseSeatParamsSchema),
+        // body: zodToJsonSchema(purchaseSeatBodySchema),
+        // response: {
+        //   200: zodToJsonSchema(seatResponseSchema),
+        // },
+        params: { $ref: 'purchaseSeatParamsSchema#' },
+        body: { $ref: 'purchaseSeatBodySchema#' },
         response: {
-          200: zodToJsonSchema(seatResponseSchema),
+          200: { $ref: 'seatResponseSchema#' },
         },
       },
     },
@@ -39,11 +48,15 @@ export const registerRoutes = (app: FastifyInstance) => {
     '/cinemas/:cinemaId/purchase-two-consecutive-seats',
     {
       schema: {
-        tags: ['Seats'],
+        tags: ['seats'],
         summary: 'Purchase the first two free consecutive seats in a cinema',
-        params: zodToJsonSchema(purchaseSeatParamsSchema),
+        // params: zodToJsonSchema(purchaseSeatParamsSchema),
+        // response: {
+        //   200: zodToJsonSchema(purchaseTwoSeatsResponseSchema),
+        // },
+        params: { $ref: 'purchaseSeatParamsSchema#' },
         response: {
-          200: zodToJsonSchema(purchaseTwoSeatsResponseSchema),
+          200: { $ref: 'purchaseTwoSeatsResponseSchema#' },
         },
       },
     },
