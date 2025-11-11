@@ -1,10 +1,11 @@
 import { PrismaClient } from '@prisma/client';
 import { connectRabbitMQ, getRabbitMQChannel } from './messaging/rabbitmq';
-import redisClient from './cache/redis';
+import redisClient, { connectRedis } from './cache/redis';
 
 const prisma = new PrismaClient();
 
 const processSeatPurchase = async () => {
+  await connectRedis();
   await connectRabbitMQ();
   const channel = getRabbitMQChannel();
 
@@ -36,6 +37,8 @@ const processSeatPurchase = async () => {
             });
 
             if (!seat1 || !seat2 || seat1.isBooked || seat2.isBooked) {
+              await redisClient.set(`cinema:${cinemaId}:seat:${seatNumber}`, 'available');
+              await redisClient.set(`cinema:${cinemaId}:seat:${seatNumber + 1}`, 'available');
               throw new Error('Seats not available or already booked');
             }
 
@@ -56,9 +59,9 @@ const processSeatPurchase = async () => {
               },
             });
 
-            // Invalidate cache for these seats
-            await redisClient.del(`cinema:${cinemaId}:seat:${seatNumber}`);
-            await redisClient.del(`cinema:${cinemaId}:seat:${seatNumber + 1}`);
+            // Update cache for these seats
+            await redisClient.set(`cinema:${cinemaId}:seat:${seatNumber}`, 'booked');
+            await redisClient.set(`cinema:${cinemaId}:seat:${seatNumber + 1}`, 'booked');
           });
         } else {
           // Handle single seat purchase
@@ -72,6 +75,7 @@ const processSeatPurchase = async () => {
           });
 
           if (!seat || seat.isBooked) {
+            await redisClient.set(`cinema:${cinemaId}:seat:${seatNumber}`, 'available');
             throw new Error('Seat not available or already booked');
           }
 
@@ -84,13 +88,13 @@ const processSeatPurchase = async () => {
             },
           });
 
-          // Invalidate cache for this seat
-          await redisClient.del(`cinema:${cinemaId}:seat:${seatNumber}`);
+          // Update cache for this seat
+          await redisClient.set(`cinema:${cinemaId}:seat:${seatNumber}`, 'booked');
         }
         channel.ack(msg);
       } catch (error) {
         console.error('Error processing seat purchase:', error);
-        channel.nack(msg);
+        channel.nack(msg, false, true); // Requeue the message
       }
     }
   }, { noAck: false });

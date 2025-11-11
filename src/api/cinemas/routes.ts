@@ -1,49 +1,49 @@
 import { FastifyInstance } from 'fastify';
 import { createCinemaHandler, purchaseSeatHandler, purchaseTwoConsecutiveSeatsHandler } from './controller';
 import { createCinemaBodySchema, createCinemaResponseSchema, purchaseSeatBodySchema, purchaseSeatParamsSchema, seatResponseSchema, purchaseTwoSeatsResponseSchema } from './schemas';
-import { FromSchema } from 'zod-to-json-schema';
+import { zodToJsonSchema } from 'zod-to-json-schema';
 
 export const registerRoutes = (app: FastifyInstance) => {
-  app.post<{ Body: FromSchema<typeof createCinemaBodySchema> }>(
+  app.post(
     '/cinemas',
     {
       schema: {
         tags: ['Cinema'],
         summary: 'Create a new cinema',
-        body: createCinemaBodySchema,
+        body: zodToJsonSchema(createCinemaBodySchema),
         response: {
-          201: createCinemaResponseSchema,
+          201: zodToJsonSchema(createCinemaResponseSchema),
         },
       },
     },
     createCinemaHandler
   );
 
-  app.post<{ Params: FromSchema<typeof purchaseSeatParamsSchema>, Body: FromSchema<typeof purchaseSeatBodySchema> }>(
+  app.post(
     '/cinemas/:cinemaId/purchase-seat',
     {
       schema: {
         tags: ['Seats'],
         summary: 'Purchase a specific seat in a cinema',
-        params: purchaseSeatParamsSchema,
-        body: purchaseSeatBodySchema,
+        params: zodToJsonSchema(purchaseSeatParamsSchema),
+        body: zodToJsonSchema(purchaseSeatBodySchema),
         response: {
-          200: seatResponseSchema,
+          200: zodToJsonSchema(seatResponseSchema),
         },
       },
     },
     purchaseSeatHandler
   );
 
-  app.post<{ Params: FromSchema<typeof purchaseSeatParamsSchema> }>(
+  app.post(
     '/cinemas/:cinemaId/purchase-two-consecutive-seats',
     {
       schema: {
         tags: ['Seats'],
         summary: 'Purchase the first two free consecutive seats in a cinema',
-        params: purchaseSeatParamsSchema,
+        params: zodToJsonSchema(purchaseSeatParamsSchema),
         response: {
-          200: purchaseTwoSeatsResponseSchema,
+          200: zodToJsonSchema(purchaseTwoSeatsResponseSchema),
         },
       },
     },
