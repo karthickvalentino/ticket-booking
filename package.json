@@ -23,7 +23,7 @@
   "license": "ISC",
   "dependencies": {
     "fastify": "^4.24.3",
-    "fastify-swagger": "^5.2.0",
+    "@fastify/swagger": "^8.0.0",
     "@fastify/swagger-ui": "^3.0.0",
     "@fastify/cors": "^9.0.1",
     "zod": "^3.22.4",
