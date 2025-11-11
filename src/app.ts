@@ -1,7 +1,7 @@
 import fastify from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { registerRoutes } from './api/cinemas/routes';
-import { setupSwagger } from '../src/config/swagger';
+import { setupSwagger } from './config/swagger';
 import cors from '@fastify/cors';
 
 import { connectRedis } from './cache/redis';
