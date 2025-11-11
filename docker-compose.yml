@@ -12,6 +12,17 @@ services:
       - DATABASE_URL=postgresql://user:password@db:5432/ticket_booking
       - REDIS_URL=redis://redis:6379
       - RABBITMQ_URL=amqp://rabbitmq:5672
+  worker:
+    build: .
+    depends_on:
+      - db
+      - redis
+      - rabbitmq
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/ticket_booking
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    command: npm run worker
   db:
     image: postgres:13
     environment:
